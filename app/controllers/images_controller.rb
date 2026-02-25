@@ -8,6 +8,7 @@ class ImagesController < ApplicationController
 
   # GET /images/1 or /images/1.json
   def show
+    send_file ActiveStorage::Blob.service.path_for(@image.file.blob.key), type: @image.file.blob.content_type
   end
 
   # GET /images/new
@@ -60,11 +61,12 @@ class ImagesController < ApplicationController
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_image
-      @image = Image.find(params.expect(:id))
+      # Note: this 'id' is the key
+      @image = Image.find_by(key: params.expect(:id))
     end
 
     # Only allow a list of trusted parameters through.
     def image_params
-      params.fetch(:image, {})
+      params.fetch(:image, {}).permit(:id)
     end
 end
