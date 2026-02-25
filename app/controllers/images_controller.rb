@@ -1,5 +1,5 @@
 class ImagesController < ApplicationController
-  before_action :set_image, only: %i[ show edit update destroy ]
+  before_action :set_image, only: %i[ show generate_variant edit update destroy ]
 
   # GET /images or /images.json
   def index
@@ -9,6 +9,14 @@ class ImagesController < ApplicationController
   # GET /images/1 or /images/1.json
   def show
     send_file ActiveStorage::Blob.service.path_for(@image.file.blob.key), type: @image.file.blob.content_type
+  end
+
+  def generate_variant
+    processing_params = params[:transformation_params].split(',').map { |el| el.split('=') }.to_h.with_indifferent_access
+    @image.generate_variant(processing_params)
+    variant = @image.file.variant(:transformed_file).processed
+
+    send_file ActiveStorage::Blob.service.path_for(variant.blob.key), type: variant.content_type
   end
 
   # GET /images/new
@@ -67,6 +75,6 @@ class ImagesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def image_params
-      params.fetch(:image, {}).permit(:id)
+      params.fetch(:image, {}).permit(:id, :transformation_params)
     end
 end

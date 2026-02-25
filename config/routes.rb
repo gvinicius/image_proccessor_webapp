@@ -14,4 +14,5 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "images#show"
   get :id, to: "images#show"
+  get '/cdn-cgi/image/:transformation_params/:id', to: "images#generate_variant"
 end
