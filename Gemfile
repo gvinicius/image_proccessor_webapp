@@ -66,7 +66,7 @@ group :test do
   gem 'faker'
 end
 group :development, :test do
-  gem 'rspec-rails', '~> 6.1.0'
+  gem 'rspec-rails', '~> 8.0.3'
   gem 'factory_bot_rails'
 end
 
